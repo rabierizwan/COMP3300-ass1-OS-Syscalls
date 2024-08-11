@@ -1,93 +1,124 @@
-# comp3300-ass1
+# COMP3300/COMP6330 Coding Assignment 1
 
 
 
-## Getting started
+# Deadline and submission instructions
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**Deadline: Thursday, 22 August 2024, 5pm Canberra time**
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Late submission penalty: 100% of total mark** 
 
-## Add your files
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+- Fork this repository to your own namespace. 
+    * **Make sure** that the 'visibility' of your fork is set to **private**.
+    * **Make sure** that you select _your_ namespace. (this is only applicable to students who have greater than normal Gitlab access - others will only be able to select their own namespace.)
+    * **DO NOT RENAME THE PROJECT - LEAVE THE NAME AND URL SLUG EXACTLY AS IS**
+    * You may notice an additional member in your project - `comp3300-2024-s2-marker`. **Do not remove this member from your project**.
 
+- Clone the repository to your machine. You most likely will have to use HTTPS for this as SSH is unavailable to most connections.
+
+- Make sure to commit and push to the Gitlab regularly to save your work.
+ 
+- Make sure your work is **committed and pushed** to this repository **before** the deadline (accounting for extensions/EAPs). 
+  - As per the usual, a 100% late submission deduction applies.
+
+- Make sure you complete the [Statement of Originaility](./statement-of-originality.md) for this assignment. An incomplete Statement of Originality may result in your submission to be considered invalid. 
+
+- Once your work has been pushed to your Gitlab, you do not need to do anything further! We are able to fork your submissions for marking.
+  - You can double check your submission status by going to your fork of the assignment and checking for your most recent commit.
+  - Don't be afraid to ask questions about the process in the labs or on EdStem!
+
+
+
+# Problem description
+
+The objective of this assignment is for students to learn how system calls are implemented, in a simple operating system (xv6). This assignment builds on the material from Lab 02 -- it is an extension of Task 2 and Task 3 of Lab 02. Make sure you go through that lab material before attempting this assignment. It is assumed that by Week 4, you will have already implemented two basic system calls needed for this assignment (the `sys_trace` and the `sys_procinfo` from Lab 02). In this assignment, you will implement extensions of these two system calls, and write a user-level program (`pstree`) to display process information returned by `sys_procinfo`. 
+
+You must use the [xv6 source code](./xv6/) that is provided in this repository to complete this assignment. 
+
+**IMPORTANT NOTES:** Your implementation for this assignment must only modify a subset of the following files: 
+
+- kernel/proc.c
+- kernel/syscall.c
+- kernel/sysfile.c
+- kernel/sysproc.c
+- user/pstree.c
+
+If you modify any files outside this set in your final submission, you risk your submission be considered invalid, and you would get 0 mark for this assignment. (See also the "Marking guidelines" below)
+
+There are three problems for this assignment; each is detailed below. 
+
+## Problem 1 (Marks: 50/100)
+
+This problem is an extension of [Task 2 from Lab 02](https://gitlab.cecs.anu.edu.au/comp3300/2024/comp3300-labs/-/tree/main/lab02?ref_type=heads#task-2-tracing-system-calls).  
+
+You are asked to implement an extension of the `trace` syscall from Lab 02, to display arguments of the syscall, in addition to the return value. Since the data strutures of each syscall may be specific for that syscall, you will implement these modifications in each syscall you want to track the argument(s) of, rather than in the generic `syscall()` function. 
+
+For this assignment, you are asked to modify the trace system call from Lab02 to trace the arguments for the following syscalls:
+- open
+- close 
+- read
+- write
+- exec 
+
+Use the provided [tracetest program](./xv6/user/tracetest.c) to test your implementation. 
+See this [sample output](./tests.md) to see the expected output of a correct implementation.
+
+
+
+## Problem 2 (Marks: 30/100)
+
+This problem is an extension of [Task 3 from Lab 02](https://gitlab.cecs.anu.edu.au/comp3300/2024/comp3300-labs/-/tree/main/lab02?ref_type=heads#task-3-querying-process-information).
+
+This builds on the `procinfo` syscall. For this assignment, you are asked to query the parent ID of a process and the process state, in addition to the process ID and its name. Specifically, the data structure that holds the process information (`procinfo_t`) should now be defined as follows:
+
+```C
+struct procinfo_t {
+    int pid; 
+    char name[16];
+    char st[3];     // process state, as a string.
+                    // "UN" (UNUSED), "EM" (EMBRYO), "S" (SLEEPING)
+                    // "RE" (RUNNABLE), "RN" (RUNNING), "Z" (ZOMBIE)
+    struct procinfo_t * parent; 
+}; 
 ```
-cd existing_repo
-git remote add origin https://gitlab.cecs.anu.edu.au/comp3300/2024/comp3300-ass1.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+This data structure is included in the header file [procinfo.h](./xv6/include/procinfo.h), which you must use to implement your `sys_procinfo` syscall. 
 
-- [ ] [Set up project integrations](https://gitlab.cecs.anu.edu.au/comp3300/2024/comp3300-ass1/-/settings/integrations)
+As with Lab 02, you are provided with a [`ps` program](./xv6/user/ps.c) to make sure that your implementation of `sys_procinfo` complies with the required interface for the user-level program. Note in particular that the state of the process is coded as a string -- see `procinfo.h` for the strings corresponding to the process state. 
 
-## Collaborate with your team
+A test program ([proctest.c](./xv6/user/proctest.c)) is provided for you to test your implementation of `sys_procinfo()`. When run, the program `proctest` creates a number of processes, organised in a hierarchy. You can then use the `ps` program to display the process table information.  
+See this [sample output](./tests.md) to see the expected output of a correct implementation of `sys_procinfo()`.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
 
-## Test and Deploy
+## Problem 3 (Marks: 20/100)
 
-Use the built-in continuous integration in GitLab.
+For this problem, you are asked to implement a variant of `ps` program, which shall be called `pstree.c`. This program should display the process table in a "forest" form, using line indentations to indicate parent-child relationship between processes. (This corresponds to a simplified version of the linux command `ps --forest`). 
+The [sample output file](./tests.md) will show you the expected output of the `pstree` command.  
+Note: it is not necessary to produce the exact output as in the sample output (in particular the ASCII symbols for branches connecting a parent and a child), as long as the tree-structure of the processes is visually apparent. 
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
-***
+# Marking guidelines
 
-# Editing this README
+- In the marking process, we will copy only the following files to our internal xv6 repository for testing:
+    - kernel/proc.
+    - kernel/syscall.c
+    - kernel/sysfile.c
+    - kernel/sysproc.c
+    - user/pstree.c
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+    If the resulting repository compiles, we will proceed to the next stage. If not, you will get 0 mark, so **make sure that your implementation changes only a subset of the above files**, otherwise you risk your assignment to be considered invalid.
 
-## Suggestions for a good README
+- Assuming your code compiles (subject to the restriction in the previous point),  marking for this assignment is entirely based on a set of (semi-)automated tests. There will be similar to [the given sample tests](tests.md) test cases will be similar to those, but with some details (such as the processes tested, the arguments to a call, etc) to ensure students do not hard-code the output of their solutions to pass these sample tests only. 
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
-## Name
-Choose a self-explaining name for your project.
+# Statement of originality
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+You must complete the [statement of originality form](./statement-of-originality.md) -- a missing or incomplete statement may render your submission invalid. 
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+The use of Generative AI Tools (e.g., ChatGPT) is permitted in this course, given that proper citation and prompts are provided, along with a description of how the tool contributed to this assignment, in the statement of originality.  
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Guidelines regarding appropriate citation and use can be found on the ANU library website https://libguides.anu.edu.au/generative-ai
+Marks will reflect the contribution of the student rather than the contribution of the tools. Further guidance on appropriate use should be directed to the convener for this course.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
