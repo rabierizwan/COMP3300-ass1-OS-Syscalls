@@ -109,7 +109,7 @@ Note: it is not necessary to produce the exact output as in the sample output (i
 
     If the resulting repository compiles, we will proceed to the next stage. If not, you will get 0 mark, so **make sure that your implementation changes only a subset of the above files**, otherwise you risk your assignment to be considered invalid.
 
-- Assuming your code compiles (subject to the restriction in the previous point),  marking for this assignment is entirely based on a set of (semi-)automated tests. There will be similar to [the given sample tests](tests.md) test cases will be similar to those, but with some details (such as the processes tested, the arguments to a call, etc) to ensure students do not hard-code the output of their solutions to pass these sample tests only. 
+- Assuming your code compiles (subject to the restriction in the previous point),  marking for this assignment is entirely based on a set of (semi-)automated tests. These will be similar to [the given sample tests](tests.md) test cases, but with some details (such as the processes tested, the arguments to a call, etc) to ensure students do not hard-code the output of their solutions to pass these sample tests only. 
 
 
 # Statement of originality
