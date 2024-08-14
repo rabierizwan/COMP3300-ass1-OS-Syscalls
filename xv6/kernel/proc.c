@@ -538,4 +538,24 @@ procdump(void)
   }
 }
 
+int
+getprocinfo(int entries_no, struct procinfo_t* procinfo) {
+  int i = 0;
+  struct proc *p;
+
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++){
+    if (p->state == UNUSED)
+      continue;
+    if (i == entries_no)
+      break;
+    if (p->state != UNUSED){
+      safestrcpy(procinfo->name, p->name, strlen(p->name) +1);
+      procinfo->pid = p->pid;
+      procinfo++;
+      i++;
+    }
+  }
+  return i;
+}
+
 

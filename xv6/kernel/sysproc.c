@@ -11,6 +11,7 @@
 // needed for sys_procinfo 
 extern int getprocinfo(int, struct procinfo_t *); 
 
+
 int
 sys_fork(void)
 {
@@ -108,14 +109,22 @@ sys_halt(void)
 // TODO: implement this as part of assignment
 int sys_trace(void)
 {
-
-   return -1; // TODO: modify this 
+  int mask;
+  // cprintf("systrace in sysproc.c \n");
+  if(argint(0, &mask) < 0)
+    return -1;
+  myproc()->tmask = mask;
+  return 0; // TODO: modify this 
 }
 
 // TODO: implement this as part of assignment
 int sys_procinfo(void)
 {
+  int no_entries;
+  struct procinfo_t *pinfo;
 
-  return -1; // TODO: modify this
-
+  if (argint(0, &no_entries) < 0 || argptr(1, (void*)&pinfo, sizeof(*pinfo) < 0))
+    return -1;
+  
+  return getprocinfo(no_entries, pinfo);
 }

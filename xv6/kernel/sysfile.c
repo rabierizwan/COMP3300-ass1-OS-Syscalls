@@ -15,6 +15,8 @@
 #include "sleeplock.h"
 #include "file.h"
 #include "fcntl.h"
+#include "syscall.h"
+#include "x86.h"
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -72,9 +74,15 @@ sys_read(void)
   struct file *f;
   int n;
   char *p;
+  int fd;
 
-  if(argfd(0, 0, &f) < 0 || argint(2, &n) < 0 || argptr(1, &p, n) < 0)
+  if(argfd(0, &fd, &f) < 0 || argint(2, &n) < 0 || argptr(1, &p, n) < 0)
     return -1;
+
+  if (myproc()->tmask & (1 << SYS_read)) 
+    cprintf("%d: syscall read(%d, %p, %d)\n", myproc()->pid, fd, p, n);
+
+  
   return fileread(f, p, n);
 }
 
@@ -84,9 +92,16 @@ sys_write(void)
   struct file *f;
   int n;
   char *p;
+  int fd;
 
-  if(argfd(0, 0, &f) < 0 || argint(2, &n) < 0 || argptr(1, &p, n) < 0)
+  struct proc *curproc = myproc();
+  if(argfd(0, &fd, &f) < 0 || argint(2, &n) < 0 || argptr(1, &p, n) < 0)
     return -1;
+
+  if (myproc()->tmask & (1 << SYS_write)) 
+    cprintf("%d: syscall write(%d, %p, %d)\n", curproc->pid, fd, p, n);
+
+  
   return filewrite(f, p, n);
 }
 
@@ -99,6 +114,8 @@ sys_close(void)
   if(argfd(0, &fd, &f) < 0)
     return -1;
   myproc()->ofile[fd] = 0;
+  if (myproc()->tmask & (1 << SYS_close)) 
+    cprintf("%d: syscall close(%d)\n", myproc()->pid, fd);
   fileclose(f);
   return 0;
 }
@@ -289,11 +306,17 @@ sys_open(void)
   int fd, omode;
   struct file *f;
   struct inode *ip;
+  
 
+  struct proc *curproc = myproc();
   if(argstr(0, &path) < 0 || argint(1, &omode) < 0)
     return -1;
 
   begin_op();
+  
+
+  if (myproc()->tmask & (1 << SYS_open)) 
+    cprintf("%d: syscall open(\"%s\", %d)\n", curproc->pid, path, omode);
 
   if(omode & O_CREATE){
     ip = create(path, T_FILE, 0, 0);
@@ -318,6 +341,7 @@ sys_open(void)
     if(f)
       fileclose(f);
     iunlockput(ip);
+
     end_op();
     return -1;
   }
@@ -403,6 +427,8 @@ sys_exec(void)
   if(argstr(0, &path) < 0 || argint(1, (int*)&uargv) < 0){
     return -1;
   }
+
+  
   memset(argv, 0, sizeof(argv));
   for(i=0;; i++){
     if(i >= NELEM(argv))
@@ -416,8 +442,21 @@ sys_exec(void)
     if(fetchstr(uarg, &argv[i]) < 0)
       return -1;
   }
+
+  if (myproc()->tmask & (1 << SYS_exec)) {
+    cprintf("%d: syscall exec(\"%s\", [", myproc()->pid, path);
+
+    for (i = 0; argv[i] != 0; i++) {
+      if (i > 0)
+        cprintf(", ");
+      cprintf("\"%s\"", argv[i]);
+    }
+    
+    cprintf("])\n");
+  }
   return exec(path, argv);
 }
+
 
 int
 sys_pipe(void)

@@ -28,4 +28,5 @@
 #define SYS_trace  23
 #define SYS_procinfo  24
 
+extern const char *syscall_names[];
 #endif
