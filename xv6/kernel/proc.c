@@ -20,6 +20,7 @@ extern void forkret(void);
 extern void trapret(void);
 
 static void wakeup1(void *chan);
+void set_proc_state(struct procinfo_t *proc, enum procstate state);
 
 void
 pinit(void)
@@ -542,20 +543,59 @@ int
 getprocinfo(int entries_no, struct procinfo_t* procinfo) {
   int i = 0;
   struct proc *p;
-
+  //struct procinfo_t* procinfo_parent;
+  
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++){
     if (p->state == UNUSED)
       continue;
     if (i == entries_no)
       break;
     if (p->state != UNUSED){
-      safestrcpy(procinfo->name, p->name, strlen(p->name) +1);
-      procinfo->pid = p->pid;
-      procinfo++;
+      safestrcpy(procinfo[i].name, p->name, strlen(p->name) +1);
+      procinfo[i].pid = p->pid;
+      set_proc_state(&procinfo[i], p->state);
+
+      // Setting parent
+      if (p->parent->pid >= 0 && p->parent->pid <= NPROC) {
+        for (int j = 0; j < entries_no; j++) {
+          if (procinfo[j].pid == p->parent->pid) {
+            procinfo[i].parent =  &procinfo[j];
+            break;
+          }
+        }
+      }
       i++;
     }
   }
   return i;
+}
+
+
+// Helper function to convert enum procstate to string
+void set_proc_state(struct procinfo_t *proc, enum procstate state) {
+    switch (state) {
+        case UNUSED:
+            strncpy(proc->st, "UN", 3);
+            break;
+        case EMBRYO:
+            strncpy(proc->st, "EM", 3);
+            break;
+        case SLEEPING:
+            strncpy(proc->st, "S", 3);
+            break;
+        case RUNNABLE:
+            strncpy(proc->st, "RE", 3);
+            break;
+        case RUNNING:
+            strncpy(proc->st, "RN", 3);
+            break;
+        case ZOMBIE:
+            strncpy(proc->st, "Z", 3);
+            break;
+        default:
+            strncpy(proc->st, "??", 3);  // Unknown state
+            break;
+    }
 }
 
 
